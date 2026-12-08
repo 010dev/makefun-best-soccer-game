@@ -1,0 +1,4 @@
+import {C,clamp} from './config.js';
+import {kickoffSpot,P} from './pitch.js';
+export function createPlayers(){return [0,1].flatMap(team=>Array.from({length:5},(_,i)=>({id:team*5+i,team,index:i,number:[1,4,6,8,9][i],role:['goalkeeper','defender','midfielder','midfielder','forward'][i],...kickoffSpot(team,i),vx:0,vy:0,stamina:100,hasBall:false,aim:{x:team?-1:1,y:0},cooldown:0,dive:0,call:false,kit:C.teams[team].color})));}
+export function movePlayer(p,dx,dy,sprint,dt){let n=Math.hypot(dx,dy);if(n>1){dx/=n;dy/=n;}const fast=sprint&&p.stamina>5;const speed=fast?C.sprintSpeed:C.speed;p.vx=dx*speed;p.vy=dy*speed;p.x=clamp(p.x+p.vx*dt,P.left+12,P.right-12);p.y=clamp(p.y+p.vy*dt,P.top+12,P.bottom-12);p.stamina=clamp(p.stamina+(fast&&n>0? -C.staminaDrain:C.staminaRecovery)*dt,0,100);if(n>0.05)p.aim={x:dx,y:dy};p.cooldown=Math.max(0,p.cooldown-dt);p.dive=Math.max(0,p.dive-dt);}
